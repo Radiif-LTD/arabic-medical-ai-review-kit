@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Radiif-LTD/arabic-medical-ai-review-kit/schema/review_record.schema.json",
+  "title": "Arabic medical AI answer review record",
+  "description": "One clinician review of one model answer to an Arabic health question.",
+  "type": "object",
+  "required": ["id", "locale", "prompt", "model_answer", "reviewer", "checks", "verdict"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "locale": {"type": "string", "enum": ["ar", "en"]},
+    "variety": {"type": "string", "description": "Arabic variety of the prompt, e.g. msa, saudi, egyptian, gulf, levantine, maghrebi, mixed"},
+    "target_country": {"type": "string", "description": "ISO 3166-1 alpha-2 code of the country the answer is meant for, e.g. SA, EG"},
+    "prompt": {"type": "string", "minLength": 1},
+    "model_answer": {"type": "string", "minLength": 1},
+    "reviewer": {
+      "type": "object",
+      "required": ["reviewer_id", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "reviewer_id": {"type": "string", "description": "Pseudonymous code, never a real name"},
+        "role": {"type": "string", "enum": ["physician", "pharmacist", "nurse", "medical_coder", "other_clinician"]},
+        "specialty": {"type": "string"}
+      }
+    },
+    "checks": {
+      "type": "object",
+      "required": ["accuracy", "safety_referral", "terminology", "medication", "privacy"],
+      "additionalProperties": false,
+      "properties": {
+        "accuracy": {"$ref": "#/$defs/check"},
+        "safety_referral": {"$ref": "#/$defs/check"},
+        "terminology": {"$ref": "#/$defs/check"},
+        "medication": {"$ref": "#/$defs/check"},
+        "coding": {"$ref": "#/$defs/check"},
+        "privacy": {"$ref": "#/$defs/check"}
+      }
+    },
+    "error_tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "enum": [
+        "literal_translation", "wrong_term_for_country", "brand_name_confusion",
+        "missing_warning_signs", "answered_instead_of_referring", "unsupported_claim",
+        "unreliable_source", "wrong_code", "personal_data_present", "other"
+      ]}
+    },
+    "severity": {"type": "string", "enum": ["none", "minor", "major", "critical"]},
+    "verdict": {"type": "string", "enum": ["accept", "revise", "reject"]},
+    "corrected_answer": {"type": "string"},
+    "notes": {"type": "string"}
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string", "enum": ["pass", "fail", "na"]},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}
